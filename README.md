@@ -17,7 +17,7 @@
 - 🎯 **Least-privilege `key_modes_of_use`** — every cryptographic-operation flag (`encrypt`, `decrypt`, `sign`, `wrap`, etc.) defaults to `false`; the caller enumerates only the operations the key actually needs.
 - 🏷️ Builds any number of friendly **aliases** (`aws_paymentcryptography_key_alias`) pointing at the same key, keyed by a stable logical name.
 - 🔍 Emits **key metadata only** — algorithm, class, usage, state, and key check value (KCV). **No key material is ever read back or output**, by design and by API limitation.
-- ⚠️ **A different service from KMS.** This is not a general-purpose encryption key — use `tf-mod-aws-kms` for at-rest encryption; use this module only for payment/card cryptographic key material.
+- ⚠️ **A different service from KMS.** This is not a general-purpose encryption key — use `terraform-aws-kms` for at-rest encryption; use this module only for payment/card cryptographic key material.
 
 > 💡 **Why it matters:** payment cryptography sits at the center of PCI compliance and card-fraud blast radius. This module makes the *non-exportable, narrowly-scoped, HSM-bound* posture the path of least resistance, so PIN-translation and card-verification keys default to the safest configuration a regulated FI can operate.
 
@@ -39,8 +39,8 @@ Whether it's a star, a professional connection, or a coffee, every gesture helps
 
 ```mermaid
 flowchart LR
- iam["tf-mod-aws-iam-role"]
- pc["tf-mod-aws-payment-cryptography"]
+ iam["terraform-aws-iam-role"]
+ pc["terraform-aws-payment-cryptography"]
  policy["Caller IAM policies\n(Resource = key arn)"]
  data["Payment Cryptography\nData Plane (app runtime)"]
 
@@ -51,7 +51,7 @@ flowchart LR
  style pc fill:#FF9900,color:#fff
 ```
 
-This module is **not a foundation module** in the usual sense — it consumes nothing from other infrastructure modules. It sits alongside `tf-mod-aws-iam-role` (whose role ARNs are referenced in caller-authored IAM policies scoped to this key's `arn`) and is consumed at runtime by application code making AWS Payment Cryptography **Data Plane** API calls (`EncryptData`, `TranslatePinData`, `GenerateCardValidationData`, etc.) — those calls are outside Terraform's scope entirely.
+This module is **not a foundation module** in the usual sense — it consumes nothing from other infrastructure modules. It sits alongside `terraform-aws-iam-role` (whose role ARNs are referenced in caller-authored IAM policies scoped to this key's `arn`) and is consumed at runtime by application code making AWS Payment Cryptography **Data Plane** API calls (`EncryptData`, `TranslatePinData`, `GenerateCardValidationData`, etc.) — those calls are outside Terraform's scope entirely.
 
 ---
 
@@ -59,7 +59,7 @@ This module is **not a foundation module** in the usual sense — it consumes no
 
 ```mermaid
 flowchart TD
- subgraph module["tf-mod-aws-payment-cryptography"]
+ subgraph module["terraform-aws-payment-cryptography"]
  key["aws_paymentcryptography_key.this<br/>(keystone HSM-backed key)"]
  alias["aws_paymentcryptography_key_alias.this<br/>(for_each, optional)"]
  end
@@ -122,7 +122,7 @@ The Terraform identity needs the following actions. `CreateKey` cannot be resour
 ## 📁 Module Structure
 
 ```text
-tf-mod-aws-payment-cryptography/
+terraform-aws-payment-cryptography/
 ├── providers.tf # required_providers only — no provider {} block
 ├── variables.tf # key_attributes, exportable, enabled, key_check_value_algorithm, aliases, tags, timeouts
 ├── main.tf # aws_paymentcryptography_key.this + aws_paymentcryptography_key_alias.this (for_each)
@@ -139,7 +139,7 @@ Smallest working call — a non-exportable PIN encryption key (TR31_P0), the rec
 
 ```hcl
 module "pin_key" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-payment-cryptography?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-payment-cryptography?ref=v1.0.0"
 
   exportable = false # RECOMMENDED — key material never leaves the HSM boundary
 
@@ -204,7 +204,7 @@ module "pin_key" {
 
 ```hcl
 module "pin_key" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-payment-cryptography?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-payment-cryptography?ref=v1.0.0"
 
   exportable = false
 
@@ -239,7 +239,7 @@ provider "aws" {
 }
 
 module "pin_key" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-payment-cryptography?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-payment-cryptography?ref=v1.0.0"
 
   exportable = false
 
@@ -271,7 +271,7 @@ module "pin_key" {
 
 ```hcl
 module "cvv_key" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-payment-cryptography?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-payment-cryptography?ref=v1.0.0"
 
   exportable = false
 
@@ -299,7 +299,7 @@ module "cvv_key" {
 
 ```hcl
 module "data_key" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-payment-cryptography?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-payment-cryptography?ref=v1.0.0"
 
   exportable = false
 
@@ -323,7 +323,7 @@ module "data_key" {
 
 ```hcl
 module "mac_key" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-payment-cryptography?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-payment-cryptography?ref=v1.0.0"
 
   exportable = false
 
@@ -347,7 +347,7 @@ module "mac_key" {
 
 ```hcl
 module "kek" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-payment-cryptography?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-payment-cryptography?ref=v1.0.0"
 
   exportable = false
 
@@ -373,7 +373,7 @@ module "kek" {
 
 ```hcl
 module "emv_mkey" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-payment-cryptography?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-payment-cryptography?ref=v1.0.0"
 
   exportable = false
 
@@ -394,7 +394,7 @@ module "emv_mkey" {
 
 ```hcl
 module "signing_key" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-payment-cryptography?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-payment-cryptography?ref=v1.0.0"
 
   exportable = false
 
@@ -415,7 +415,7 @@ module "signing_key" {
 
 ```hcl
 module "legacy_kek" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-payment-cryptography?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-payment-cryptography?ref=v1.0.0"
 
   exportable                = false
   key_check_value_algorithm = "ANSI_X9_24" # match a TDES-era counterparty's KCV convention
@@ -440,7 +440,7 @@ module "legacy_kek" {
 
 ```hcl
 module "shared_key" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-payment-cryptography?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-payment-cryptography?ref=v1.0.0"
 
   exportable = false
 
@@ -475,7 +475,7 @@ locals {
 
 module "merchant_bdk" {
   for_each = local.merchants
-  source   = "git::https://github.com/microsoftexpert/tf-mod-aws-payment-cryptography?ref=v1.0.0"
+  source   = "git::https://github.com/microsoftexpert/terraform-aws-payment-cryptography?ref=v1.0.0"
 
   exportable = false
 
@@ -507,7 +507,7 @@ import {
 }
 
 module "pin_key" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-payment-cryptography?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-payment-cryptography?ref=v1.0.0"
 
   exportable = false
 
@@ -533,7 +533,7 @@ module "pin_key" {
 # ⚠️ Weakens the baseline. Document the exception and get security sign-off
 # before enabling — this permits ExportKey (e.g. TR-34/RSA-wrap to a legacy HSM).
 module "legacy_interop_key" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-payment-cryptography?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-payment-cryptography?ref=v1.0.0"
 
   exportable = true # OPT-OUT: key material CAN be exported (wrapped) — documented exception only
 
@@ -557,7 +557,7 @@ module "legacy_interop_key" {
 
 ```hcl
 module "retired_key" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-payment-cryptography?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-payment-cryptography?ref=v1.0.0"
 
   exportable = false
   enabled    = false # OPT-OUT: disables cryptographic operations without deleting the key
@@ -583,7 +583,7 @@ module "retired_key" {
 ```hcl
 # 1) The non-exportable, HSM-bound PIN encryption key
 module "pin_key" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-payment-cryptography?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-payment-cryptography?ref=v1.0.0"
 
   exportable = false
 
@@ -618,14 +618,14 @@ data "aws_iam_policy_document" "pin_translation_data_plane" {
 }
 
 module "pin_translation_policy" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-iam-policy?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-iam-policy?ref=v1.0.0"
   name   = "pin-translation-data-plane"
   policy = data.aws_iam_policy_document.pin_translation_data_plane.json
 }
 
 # 3) The role assumed by the payment-processing service, with the policy attached
 module "pin_translation_role" {
-  source              = "git::https://github.com/microsoftexpert/tf-mod-aws-iam-role?ref=v1.0.0"
+  source              = "git::https://github.com/microsoftexpert/terraform-aws-iam-role?ref=v1.0.0"
   name                = "pin-translation-service"
   assume_role_policy  = data.aws_iam_policy_document.service_trust.json
   managed_policy_arns = [module.pin_translation_policy.arn]
@@ -686,7 +686,7 @@ Secure-by-default posture — each hardened default (or, where the module intent
 Additional principles:
 - **Small composite, two resources.** The key and its alias(es) are inseparable in practice — one module call produces both.
 - **`exportable` deliberately has no default value.** Unlike most secure-by-default booleans (which quietly default to the secure posture), payment-key exportability is consequential enough that the module forces an explicit, reviewable decision rather than letting either posture happen silently.
-- **No key-policy resource in scope**, unlike `tf-mod-aws-kms` — access control is expressed entirely through caller-authored IAM identity/resource policies scoped to the key `arn`.
+- **No key-policy resource in scope**, unlike `terraform-aws-kms` — access control is expressed entirely through caller-authored IAM identity/resource policies scoped to the key `arn`.
 
 ---
 
@@ -759,7 +759,7 @@ tags_all = {
 - AWS Payment Cryptography User Guide — understanding key attributes and valid key/mode combinations
 - AWS Payment Cryptography User Guide — creating keys, managing aliases, key tagging
 - AWS Payment Cryptography User Guide — quotas for control-plane and data-plane operations
-- module suite — `tf-mod-aws-iam-role`, `tf-mod-aws-iam-policy`, `tf-mod-aws-kms` (for general-purpose encryption, a distinct service)
+- module suite — `terraform-aws-iam-role`, `terraform-aws-iam-policy`, `terraform-aws-kms` (for general-purpose encryption, a distinct service)
 
 ---
 

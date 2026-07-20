@@ -1,4 +1,4 @@
-# tf-mod-aws-payment-cryptography — SCOPE
+# terraform-aws-payment-cryptography — SCOPE
 
 Composite module for an **AWS Payment Cryptography** Control Plane key — an
 HSM-backed cryptographic key purpose-built for card and payment cryptography
@@ -11,13 +11,13 @@ correctly-scoped, non-exportable-by-default payment key aligned with the Casey's
 - **Module type:** Composite (small)
 - **Primary resource (keystone):** `aws_paymentcryptography_key.this`
 
-> ⚠️ **This is a different AWS service from `aws_kms_key` / `tf-mod-aws-kms`.**
+> ⚠️ **This is a different AWS service from `aws_kms_key` / `terraform-aws-kms`.**
 > AWS Payment Cryptography is a distinct, purpose-built service for PCI-scoped
 > payment cryptographic workflows (PIN block translation, card verification
 > value generation/verification, TR-31/TR-34/ECDH key exchange, EMV
 > master-key derivation, ISO 9797 / CMAC / HMAC MAC operations) — it is not a
 > general-purpose encryption key and is not interchangeable with a KMS CMK.
-> Use `tf-mod-aws-kms` for general at-rest encryption (S3, RDS, EBS, etc.);
+> Use `terraform-aws-kms` for general at-rest encryption (S3, RDS, EBS, etc.);
 > use this module only for payment/card cryptographic key material.
 
 ## In-scope resources
@@ -55,7 +55,7 @@ The module manages **all** of the following (allow-list):
 
 > **Foundation-adjacent module** — this module consumes nothing from other
 > infrastructure modules. It is typically wired standalone or alongside
-> `tf-mod-aws-iam-role`/`tf-mod-aws-iam-policy` (which reference this key's
+> `terraform-aws-iam-role`/`terraform-aws-iam-policy` (which reference this key's
 > `arn` in policy `Resource` elements — those policies are authored by the
 > caller, not generated here).
 
@@ -185,7 +185,7 @@ resource policies scoped to the key `arn`, authored by the caller.
   `key_arn` is always this module's own key — there is no per-alias
   configuration surface worth a nested object, so a flat map keeps the
   variable simple without sacrificing the `for_each`-over-a-stable-key pattern.
-- **No key-policy resource in scope.** Unlike `tf-mod-aws-kms`
+- **No key-policy resource in scope.** Unlike `terraform-aws-kms`
   (`aws_kms_key_policy`), AWS Payment Cryptography has no analogous
   Terraform-managed resource-policy resource at the time of authoring — access
   control is expressed entirely through IAM identity/resource policies scoped
